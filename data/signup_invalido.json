@@ -1,0 +1,20 @@
+{
+  "emailInvalido": {
+    "email": "emailinvalido",
+    "senha": "Test1234!",
+    "confirmarSenha": "Test1234!",
+    "erroEsperado": "Please enter a valid email address"
+  },
+  "senhaCurta": {
+    "email": "test@webdriver.io",
+    "senha": "123",
+    "confirmarSenha": "123",
+    "erroEsperado": "Please enter at least 8 characters"
+  },
+  "senhasDiferentes": {
+    "email": "new@webdriver.io",
+    "senha": "Test1234!",
+    "confirmarSenha": "Different!",
+    "erroEsperado": "Please enter the same password"
+  }
+}

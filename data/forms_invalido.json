@@ -1,0 +1,10 @@
+{
+  "switchDesligado": {
+    "estadoEsperado": false
+  },
+  "inputVazio": {
+    "texto": "",
+    "textoReferencia": "Hello, this is a demo app"
+  },
+  "botaoInativo": {}
+}

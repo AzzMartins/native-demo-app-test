@@ -1,0 +1,87 @@
+stages:
+  - install
+  - test
+  - report
+
+variables:
+  npm_config_cache: "$CI_PROJECT_DIR/.npm"
+
+cache:
+  key: ${CI_COMMIT_REF_SLUG}
+  paths:
+    - .npm/
+    - node_modules/
+
+install:
+  stage: install
+  image: node:20
+  script:
+    - npm ci
+    - npm run download:apps
+  artifacts:
+    paths:
+      - node_modules/
+      - apps/
+    expire_in: 1 day
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH
+
+.test_browserstack:
+  stage: test
+  image: node:20
+  needs:
+    - install
+  script:
+    - npm run test:browserstack
+  after_script:
+    - |
+      if [ -d "allure-results-${PLATFORM}" ]; then
+        echo "Allure results generated for ${PLATFORM}"
+      fi
+  artifacts:
+    when: always
+    paths:
+      - allure-results-android/
+      - allure-results-ios/
+      - screenshots/
+      - logs/
+    expire_in: 30 days
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH
+
+test:browserstack:android:
+  extends: .test_browserstack
+  variables:
+    PLATFORM: android
+
+test:browserstack:ios:
+  extends: .test_browserstack
+  variables:
+    PLATFORM: ios
+
+allure:report:
+  stage: report
+  image: node:20
+  needs:
+    - job: test:browserstack:android
+      artifacts: true
+    - job: test:browserstack:ios
+      artifacts: true
+  before_script:
+    - apt-get update && apt-get install -y default-jre-headless
+    - npm ci
+  script:
+    - mkdir -p allure-results
+    - cp -r allure-results-android/. allure-results/ 2>/dev/null || true
+    - cp -r allure-results-ios/. allure-results/ 2>/dev/null || true
+    - npm run allure:generate
+  artifacts:
+    paths:
+      - allure-report/
+      - allure-results/
+    expire_in: 30 days
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH

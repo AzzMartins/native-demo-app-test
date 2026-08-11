@@ -1,0 +1,7 @@
+{
+  "email": "test@webdriver.io",
+  "senha": "Test1234!",
+  "confirmarSenha": "Test1234!",
+  "alertaEsperado": "Signed Up",
+  "botaoAlerta": "OK"
+}
